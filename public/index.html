@@ -862,21 +862,27 @@
   </div>
 
   <!-- ARCHITECTURE & RESEARCH BLUEPRINT MODAL -->
-  <div id="archModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" onclick="if(event.target===this)closeArchitectureModal()">
-    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
+  <div id="archModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this)closeArchitectureModal()">
+    <div class="bg-white rounded-2xl max-w-5xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold">
             <i data-lucide="layers" class="w-4 h-4 text-blue-400"></i>
           </div>
           <div>
-            <h3 class="text-base font-bold text-slate-900">AegisVision System Architecture</h3>
-            <p class="text-xs text-slate-400">YOLOv11s &bull; MobileSAM 2 &bull; LangGraph Agents &bull; Base Sepolia L2</p>
+            <h3 class="text-base font-bold text-slate-900">AegisVision System Architecture Blueprint</h3>
+            <p class="text-xs text-slate-400">YOLOv11s &bull; MobileSAM 2 &bull; LangGraph 4-Agent Swarm &bull; Base Sepolia L2</p>
           </div>
         </div>
-        <button onclick="closeArchitectureModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <div class="flex items-center gap-2">
+          <a id="blueprintFullLink" href="/report_images/fig1_high_level_architecture.png" target="_blank" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span>Full Resolution</span>
+          </a>
+          <button onclick="closeArchitectureModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Diagram Tabs -->
@@ -889,13 +895,13 @@
       </div>
 
       <!-- Diagram Image Container -->
-      <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center">
-        <img id="diagramImg" src="/report_images/fig1_high_level_architecture.png" onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src='https://aegis-vision-eta.vercel.app'+this.getAttribute('src');}" alt="Architecture Diagram" class="max-h-[380px] mx-auto object-contain rounded-lg" />
-        <p id="diagramCaption" class="text-xs text-slate-500 mt-2 font-mono">Figure 1: High-Level End-to-End Autonomous Inspection &amp; Settlement Architecture</p>
+      <div class="p-2 sm:p-3 bg-slate-950 border border-slate-800 rounded-xl text-center shadow-inner">
+        <img id="diagramImg" src="/report_images/fig1_high_level_architecture.png" onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src='https://aegis-vision-eta.vercel.app'+this.getAttribute('src');}" alt="Architecture Diagram" class="max-h-[500px] w-full object-contain rounded-lg transition-all" />
+        <p id="diagramCaption" class="text-xs text-slate-400 mt-2 font-mono">Figure 1: High-Level End-to-End Autonomous Inspection &amp; Settlement Architecture Blueprint</p>
       </div>
 
       <div class="flex justify-between items-center pt-2 border-t border-slate-100 text-xs">
-        <span class="text-slate-400 font-mono">AegisVision Protocol &bull; EIP-712 Verified &bull; Base Sepolia L2</span>
+        <span class="text-slate-400 font-mono">AegisVision Protocol &bull; EIP-712 Verified &bull; Base Sepolia L2 (84532)</span>
         <button onclick="closeArchitectureModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">Close Window</button>
       </div>
     </div>
@@ -1480,6 +1486,8 @@
       if (d) {
         document.getElementById('diagramImg').src = d.src;
         document.getElementById('diagramCaption').textContent = d.caption;
+        const fullLink = document.getElementById('blueprintFullLink');
+        if (fullLink) fullLink.href = d.src;
       }
     }
 

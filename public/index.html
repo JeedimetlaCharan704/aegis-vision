@@ -1396,16 +1396,18 @@
       }
     }
 
-    // Connect Wallet
+    // Connect Wallet (Supports Phantom EVM, MetaMask, Coinbase Wallet + Demo Fallback)
     async function toggleWalletConnect() {
-      if (window.ethereum) {
+      const provider = window.phantom?.ethereum || window.ethereum;
+      if (provider) {
         try {
-          const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-          if (accounts.length > 0) {
+          const accounts = await provider.request({ method: 'eth_requestAccounts' });
+          if (accounts && accounts.length > 0) {
             const short = accounts[0].slice(0, 6) + '...' + accounts[0].slice(-4);
             document.getElementById('walletBtnText').textContent = short;
             activeClaimPayload.recipientAddress = accounts[0];
-            toast('Wallet connected: ' + short + ' (Base Sepolia)');
+            const isPhantom = provider.isPhantom ? 'Phantom' : 'Web3';
+            toast(`${isPhantom} Wallet connected: ${short} (Base Sepolia)`);
           }
         } catch (e) {
           toast('Wallet connection cancelled');

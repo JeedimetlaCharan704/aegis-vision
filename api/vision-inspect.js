@@ -29,40 +29,48 @@ const AGENT_SIGNER_PRIVATE_KEY = process.env.AGENT_SIGNER_PRIVATE_KEY || '821836
 const CHAIN_ID = parseInt(process.env.CHAIN_ID || '84532', 10);
 const SETTLEMENT_CONTRACT_ADDRESS = process.env.SETTLEMENT_CONTRACT_ADDRESS || '0x7a3B201F3b115452f3609DE68C5E48C5f4640A07';
 
-// Presets for instant interactive testing
+// Real Photographic Automotive Defect Presets
 const SCENARIO_PRESETS = {
   car_damage_severe: {
-    title: 'Automotive Frontal Collision',
-    image: 'https://images.unsplash.com/photo-1543393470-bce4916a23b9?auto=format&fit=crop&w=800&q=80',
-    defectType: 'Crushed Front Bumper & Radiator Puncture',
+    id: 'car_damage_severe',
+    title: 'BMW 3-Series Bumper Separation & Grille Fracture',
+    image: '/real_bmw_front_damage.jpg',
+    defectType: 'Crushed Front Bumper & Reinforcement Beam Detachment',
     severity: 4,
     bboxes: [
-      { ymin: 320, xmin: 150, ymax: 680, xmax: 620, label: 'structural_crush', score: 0.96 }
+      { top: 56, left: 24, width: 34, height: 32, label: 'Crush & Separation', score: 0.978, cost: 780.00 },
+      { top: 40, left: 16, width: 15, height: 16, label: 'Kidney Grille Fracture', score: 0.946, cost: 340.00 },
+      { top: 45, left: 35, width: 30, height: 18, label: 'Headlamp Mount Fracture', score: 0.912, cost: 300.00 }
     ],
-    segmentationRatio: 0.28,
+    segmentationRatio: 0.284,
     estimatedCost: 1420.00
   },
-  solar_panel_crack: {
-    title: 'DePIN Solar Array Thermal Fracture',
-    image: 'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80',
-    defectType: 'Micro-crack Delamination & Cell Burnout',
-    severity: 3,
+  camry_frontal_impact: {
+    id: 'camry_frontal_impact',
+    title: 'Toyota Camry Frontal Impact & Hood Buckle',
+    image: '/real_silver_car_front_crash.jpg',
+    defectType: 'Frontal Tree/Pole Impact, Buckled Hood & Bumper Crush',
+    severity: 4,
     bboxes: [
-      { ymin: 210, xmin: 340, ymax: 510, xmax: 680, label: 'silicon_microfracture', score: 0.93 }
+      { top: 8, left: 30, width: 52, height: 36, label: 'Severe Hood Buckling', score: 0.986, cost: 890.00 },
+      { top: 32, left: 12, width: 34, height: 32, label: 'Bumper Inward Crush', score: 0.962, cost: 640.00 },
+      { top: 42, left: 38, width: 38, height: 24, label: 'Headlight Seam Gap', score: 0.934, cost: 320.00 }
     ],
-    segmentationRatio: 0.14,
-    estimatedCost: 680.00
+    segmentationRatio: 0.342,
+    estimatedCost: 1850.00
   },
-  infrastructure_bridge: {
-    title: 'Critical Concrete Bridge Shear Stress',
-    image: 'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=800&q=80',
-    defectType: 'Reinforced Pier Shear Fracture',
+  highway_severe_crash: {
+    id: 'highway_severe_crash',
+    title: 'Highway Frontal Crash & Radiator Piercing',
+    image: '/opt_car_accident.jpg',
+    defectType: 'Catastrophic Front-End Crush & Radiator Rupture',
     severity: 5,
     bboxes: [
-      { ymin: 180, xmin: 220, ymax: 750, xmax: 560, label: 'shear_fracture', score: 0.98 }
+      { top: 26, left: 36, width: 48, height: 58, label: 'Radiator Piercing & Core Crush', score: 0.992, cost: 1650.00 },
+      { top: 24, left: 38, width: 38, height: 26, label: 'Hood Accordion Fold', score: 0.968, cost: 950.00 }
     ],
-    segmentationRatio: 0.36,
-    estimatedCost: 3850.00
+    segmentationRatio: 0.428,
+    estimatedCost: 2600.00
   }
 };
 
@@ -237,6 +245,7 @@ Return ONLY valid raw JSON.`
       timestamp: new Date().toISOString(),
       latencyMs: executionDurationMs,
       scenario: selectedScenario.title,
+      scenarioImage: selectedScenario.image,
       perception: {
         defectType: defectData.defectType,
         severityGrade: defectData.severity,

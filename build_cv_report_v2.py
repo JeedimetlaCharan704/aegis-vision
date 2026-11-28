@@ -363,19 +363,67 @@ toc_items = [
     ("REFERENCES (IEEE CITATION FORMAT)", "55")
 ]
 
+# Column header line
+p_hdr = doc.add_paragraph()
+p_hdr.paragraph_format.space_before = Pt(4)
+p_hdr.paragraph_format.space_after = Pt(4)
+pPr = p_hdr._p.get_or_add_pPr()
+tabs = parse_xml(f'<w:tabs {nsdecls("w")}><w:tab w:val="right" w:pos="9028"/></w:tabs>')
+pPr.append(tabs)
+
+r_h1 = p_hdr.add_run("TITLE / SECTION DESCRIPTION")
+r_h1.font.name = "Times New Roman"
+r_h1.font.size = Pt(10.5)
+r_h1.font.bold = True
+r_h1.font.color.rgb = NAVY
+
+r_h2 = p_hdr.add_run("\tPAGE NO.")
+r_h2.font.name = "Times New Roman"
+r_h2.font.size = Pt(10.5)
+r_h2.font.bold = True
+r_h2.font.color.rgb = NAVY
+
 for title, page in toc_items:
     p_t = doc.add_paragraph()
-    p_t.paragraph_format.line_spacing = 1.15
-    p_t.paragraph_format.space_before = Pt(1)
-    p_t.paragraph_format.space_after = Pt(2)
-    r1 = p_t.add_run(title)
-    r1.font.name = "Times New Roman"
-    r1.font.size = Pt(11)
-    if "CHAPTER" in title or "DECLARATION" in title or "CERTIFICATE" in title or "ABSTRACT" in title:
+    pPr = p_t._p.get_or_add_pPr()
+    tabs = parse_xml(f'<w:tabs {nsdecls("w")}><w:tab w:val="right" w:leader="dot" w:pos="9028"/></w:tabs>')
+    pPr.append(tabs)
+    
+    is_major = "CHAPTER" in title or "DECLARATION" in title or "CERTIFICATE" in title or "ACKNOWLEDGEMENT" in title or "ABSTRACT" in title or "REFERENCES" in title
+    if is_major:
+        p_t.paragraph_format.space_before = Pt(4)
+        p_t.paragraph_format.space_after = Pt(1.5)
+        p_t.paragraph_format.line_spacing = 1.15
+        p_t.paragraph_format.left_indent = Inches(0.0)
+
+        r1 = p_t.add_run(title.strip())
+        r1.font.name = "Times New Roman"
+        r1.font.size = Pt(11)
         r1.font.bold = True
-    r2 = p_t.add_run(" " + "." * (80 - len(title)) + " " + page)
-    r2.font.name = "Times New Roman"
-    r2.font.size = Pt(11)
+        r1.font.color.rgb = NAVY
+
+        r2 = p_t.add_run(f"\t{page}")
+        r2.font.name = "Times New Roman"
+        r2.font.size = Pt(11)
+        r2.font.bold = True
+        r2.font.color.rgb = NAVY
+    else:
+        p_t.paragraph_format.space_before = Pt(1)
+        p_t.paragraph_format.space_after = Pt(1)
+        p_t.paragraph_format.line_spacing = 1.15
+        p_t.paragraph_format.left_indent = Inches(0.25)
+
+        r1 = p_t.add_run(title.strip())
+        r1.font.name = "Times New Roman"
+        r1.font.size = Pt(10)
+        r1.font.bold = False
+        r1.font.color.rgb = BLACK
+
+        r2 = p_t.add_run(f"\t{page}")
+        r2.font.name = "Times New Roman"
+        r2.font.size = Pt(10)
+        r2.font.bold = False
+        r2.font.color.rgb = BLACK
 
 doc.add_page_break()
 

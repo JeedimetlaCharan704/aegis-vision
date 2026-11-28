@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AegisVision | Autonomous Multi-Agent CV & Verifiable Settlement Protocol</title>
+  <title>AegisVision — Autonomous Multi-Agent Visual Inspection & Verifiable Settlement Protocol</title>
   
+  <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
   <!-- Tailwind CSS & Lucide Icons -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -16,24 +21,29 @@
       theme: {
         extend: {
           colors: {
-            brand: {
-              50: '#ecfdf5',
-              400: '#34d399',
-              500: '#10b981',
-              600: '#059669',
-              900: '#064e3b'
+            surface: {
+              DEFAULT: '#090d16',
+              card: '#0f1626',
+              elevated: '#141d32',
+              border: 'rgba(255, 255, 255, 0.08)',
+              borderHover: 'rgba(6, 182, 212, 0.35)'
             },
-            cyber: {
+            accent: {
               cyan: '#06b6d4',
+              emerald: '#10b981',
               violet: '#8b5cf6',
               amber: '#f59e0b',
-              dark: '#090d16',
-              card: 'rgba(15, 23, 42, 0.75)'
+              rose: '#f43f5e'
             }
           },
           fontFamily: {
-            mono: ['JetBrains Mono', 'Fira Code', 'Courier New', 'monospace'],
-            sans: ['Inter', 'system-ui', 'sans-serif']
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          boxShadow: {
+            'glow-cyan': '0 0 25px -4px rgba(6, 182, 212, 0.25)',
+            'glow-emerald': '0 0 25px -4px rgba(16, 185, 129, 0.25)',
+            'inner-glow': 'inset 0 1px 1px 0 rgba(255, 255, 255, 0.08)'
           }
         }
       }
@@ -41,206 +51,352 @@
   </script>
 
   <style>
+    :root {
+      color-scheme: dark;
+    }
     body {
-      background-color: #060913;
+      background-color: #070a12;
       background-image: 
-        radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.12) 0px, transparent 50%),
-        radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.10) 0px, transparent 50%);
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(6, 182, 212, 0.08), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(139, 92, 246, 0.05), transparent 70%),
+        linear-gradient(to bottom, #070a12, #060911);
+      background-attachment: fixed;
     }
-    .glass-card {
-      background: rgba(13, 20, 36, 0.7);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    
+    .glass-panel {
+      background: rgba(15, 22, 38, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
     }
-    .glass-card-glow {
-      box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.15);
+    
+    .glass-card-interactive {
+      background: rgba(15, 22, 38, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .custom-scrollbar::-webkit-scrollbar {
-      width: 6px;
+    .glass-card-interactive:hover {
+      border-color: rgba(6, 182, 212, 0.3);
+      box-shadow: 0 8px 30px -8px rgba(6, 182, 212, 0.15);
+      transform: translateY(-1px);
     }
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.6);
+
+    /* Custom high-tech scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
     }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: rgba(52, 211, 153, 0.4);
-      border-radius: 4px;
+    ::-webkit-scrollbar-track {
+      background: rgba(11, 17, 30, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(6, 182, 212, 0.5);
+    }
+
+    /* Scan sweep animation */
+    @keyframes laserSweep {
+      0% { top: 0%; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+    .animate-laser {
+      animation: laserSweep 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    /* Optical corner reticle brackets */
+    .hud-bracket-tl {
+      position: absolute; top: 12px; left: 12px; width: 14px; height: 14px;
+      border-top: 2px solid rgba(6, 182, 212, 0.8); border-left: 2px solid rgba(6, 182, 212, 0.8);
+      pointer-events: none;
+    }
+    .hud-bracket-tr {
+      position: absolute; top: 12px; right: 12px; width: 14px; height: 14px;
+      border-top: 2px solid rgba(6, 182, 212, 0.8); border-right: 2px solid rgba(6, 182, 212, 0.8);
+      pointer-events: none;
+    }
+    .hud-bracket-bl {
+      position: absolute; bottom: 12px; left: 12px; width: 14px; height: 14px;
+      border-bottom: 2px solid rgba(6, 182, 212, 0.8); border-left: 2px solid rgba(6, 182, 212, 0.8);
+      pointer-events: none;
+    }
+    .hud-bracket-br {
+      position: absolute; bottom: 12px; right: 12px; width: 14px; height: 14px;
+      border-bottom: 2px solid rgba(6, 182, 212, 0.8); border-right: 2px solid rgba(6, 182, 212, 0.8);
+      pointer-events: none;
     }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen font-sans antialiased flex flex-col selection:bg-brand-500 selection:text-black">
+<body class="text-slate-100 min-h-screen font-sans antialiased flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
 
-  <!-- TOP NAVIGATION BAR -->
-  <header class="border-b border-slate-800/80 glass-card sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="h-9 w-9 rounded-lg bg-gradient-to-br from-cyber-cyan to-brand-500 flex items-center justify-center shadow-lg shadow-cyber-cyan/20">
-          <i data-lucide="scan-eye" class="h-5 w-5 text-slate-950 font-bold"></i>
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-20 right-6 z-50 transform translate-y-[-20px] opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-cyan-500/40 text-xs font-medium text-slate-100 shadow-2xl backdrop-blur-md">
+    <i data-lucide="check-circle" class="w-4 h-4 text-cyan-400"></i>
+    <span id="toastMsg">Notification</span>
+  </div>
+
+  <!-- TOP APP BAR -->
+  <header class="border-b border-white/[0.06] glass-panel sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      
+      <!-- Brand & Project Identity -->
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-cyan-500 via-teal-500 to-emerald-500 p-0.5 shadow-lg shadow-cyan-500/20 flex items-center justify-center">
+          <div class="w-full h-full bg-[#080d18] rounded-[10px] flex items-center justify-center">
+            <i data-lucide="scan-line" class="h-5 w-5 text-cyan-400"></i>
+          </div>
         </div>
         <div>
-          <div class="flex items-center space-x-2">
-            <span class="font-extrabold tracking-wider text-lg text-white">AEGIS<span class="text-cyber-cyan">VISION</span></span>
-            <span class="px-2 py-0.5 text-[10px] font-mono tracking-widest bg-cyan-950/80 text-cyber-cyan border border-cyber-cyan/30 rounded-full uppercase">Protocol v1.0</span>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-tight text-base sm:text-lg text-white">AEGIS<span class="text-cyan-400">VISION</span></span>
+            <span class="px-2 py-0.5 text-[10px] font-mono tracking-wider bg-cyan-950/70 text-cyan-300 border border-cyan-800/60 rounded-full font-semibold">v1.4</span>
+            <span class="hidden md:inline-flex px-2 py-0.5 text-[10px] font-mono bg-emerald-950/60 text-emerald-400 border border-emerald-800/40 rounded-full">YOLOv11s &bull; SAM 2</span>
           </div>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Autonomous Multi-Agent CV & Verifiable Settlement</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Autonomous Multi-Agent CV & Verifiable Settlement Protocol</p>
         </div>
       </div>
 
-      <!-- NETWORK & WALLET STATUS -->
-      <div class="flex items-center space-x-3">
-        <div class="hidden md:flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/60 text-xs">
-          <span class="h-2 w-2 rounded-full bg-brand-400 animate-pulse"></span>
-          <span class="text-slate-300 font-mono">Base Sepolia</span>
-          <span class="text-slate-500">|</span>
-          <span class="text-slate-400 font-mono text-[11px]">84532</span>
+      <!-- Live Network, Architecture Drawer & Wallet Actions -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Base Sepolia Network Pill -->
+        <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-white/[0.08] text-xs font-mono shadow-inner">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-300 font-semibold">Base Sepolia</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400 text-[11px]">Chain 84532</span>
         </div>
 
-        <button id="connectWalletBtn" onclick="toggleWalletConnect()" class="flex items-center space-x-2 px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium transition shadow-sm">
-          <i data-lucide="wallet" class="h-3.5 w-3.5 text-cyber-cyan"></i>
+        <!-- Architecture Specs Modal Trigger -->
+        <button onclick="openArchitectureModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-white/[0.08] hover:border-cyan-500/40 text-xs text-slate-300 hover:text-white transition shadow-sm">
+          <i data-lucide="network" class="h-3.5 w-3.5 text-cyan-400"></i>
+          <span class="hidden sm:inline font-medium">Architecture</span>
+        </button>
+
+        <!-- Connect Wallet Button -->
+        <button id="connectWalletBtn" onclick="toggleWalletConnect()" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600/30 to-teal-600/30 hover:from-cyan-600/40 hover:to-teal-600/40 border border-cyan-500/40 text-xs font-semibold text-cyan-200 transition shadow-sm hover:shadow-cyan-500/10">
+          <i data-lucide="wallet" class="h-3.5 w-3.5 text-cyan-400"></i>
           <span id="walletBtnText">Connect Wallet</span>
         </button>
 
-        <a href="https://github.com/JeedimetlaCharan704/aegis-vision" target="_blank" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800/80 transition">
-          <i data-lucide="github" class="h-5 w-5"></i>
+        <!-- GitHub Repository Link -->
+        <a href="https://github.com/JeedimetlaCharan704/aegis-vision" target="_blank" title="View Source on GitHub" class="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800/80 border border-transparent hover:border-white/[0.08] transition">
+          <i data-lucide="github" class="h-4 w-4"></i>
         </a>
       </div>
+
     </div>
   </header>
 
   <!-- MAIN CONTAINER -->
   <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- ACADEMIC & CV BANNER -->
-    <div class="glass-card rounded-2xl p-5 border border-cyan-500/20 relative overflow-hidden">
-      <div class="absolute -right-16 -top-16 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <div class="flex items-center space-x-2">
-            <span class="px-2.5 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider bg-brand-500/20 text-brand-400 border border-brand-500/30">CV + Agentic AI + Blockchain</span>
-            <span class="text-xs text-slate-400">Enterprise InsurTech / DePIN Infrastructure Audit</span>
+    <!-- HERO / RESEARCH BANNER -->
+    <div class="glass-panel rounded-3xl p-6 border border-white/[0.08] relative overflow-hidden shadow-xl">
+      <div class="absolute -right-20 -top-20 w-80 h-80 bg-cyan-500/[0.07] rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-20 -bottom-20 w-80 h-80 bg-violet-500/[0.05] rounded-full blur-3xl pointer-events-none"></div>
+      
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono uppercase tracking-wider bg-cyan-950/80 text-cyan-300 border border-cyan-700/50 font-bold">
+              Autonomous CV Co-Processor
+            </span>
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-slate-900 text-slate-300 border border-white/[0.08]">
+              Department of CSE-DS &bull; LG09
+            </span>
+            <span class="text-xs text-slate-400">Verifiable InsurTech & Infrastructure Defect Auditing</span>
           </div>
-          <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Verifiable Autonomous Visual Auditing & Settlement Engine</h1>
-          <p class="text-xs sm:text-sm text-slate-300 max-w-3xl">
-            Processes visual inspection feeds via fine-tuned <strong class="text-cyan-400">YOLOv11</strong> and <strong class="text-emerald-400">SAM 2</strong> segmentation, cross-audits anti-spoofing artifacts via <strong class="text-violet-400">Agentic Forensics</strong>, and mints cryptographically signed <strong class="text-amber-400">EIP-712 payouts</strong> on Base Sepolia.
+
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-tight">
+            Verifiable Multi-Agent Perception & Escrow Protocol
+          </h1>
+
+          <p class="text-xs sm:text-sm text-slate-300/90 max-w-3xl leading-relaxed">
+            Performs real-time defect segmentation with fine-tuned <span class="text-cyan-300 font-semibold">YOLOv11s</span> and zero-shot <span class="text-emerald-300 font-semibold">Segment Anything 2 (SAM 2)</span>, verifies authentic captures against generative attacks via <span class="text-violet-300 font-semibold">Dual-Domain ELA / 2D FFT</span>, and broadcasts cryptographically signed <span class="text-amber-300 font-semibold">EIP-712 settlement vouchers</span> to Base Sepolia smart contracts.
           </p>
         </div>
 
-        <!-- QUICK METRICS PILLS -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center shrink-0">
-          <div class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
-            <div class="text-[10px] text-slate-400 uppercase font-mono">mAP@50</div>
-            <div id="metricMap" class="text-sm font-bold text-cyber-cyan font-mono">0.941</div>
+        <!-- KEY BENCHMARK METRIC CARDS -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2.5 shrink-0">
+          <div class="px-3.5 py-2.5 rounded-2xl bg-slate-900/80 border border-white/[0.08] text-center shadow-inner">
+            <div class="text-[10px] text-slate-400 uppercase font-mono tracking-wider font-medium">Detection mAP@50</div>
+            <div id="metricMap" class="text-base font-bold text-cyan-400 font-mono mt-0.5">0.941</div>
+            <div class="text-[10px] text-emerald-400 font-mono font-medium">+3.2% vs v8</div>
           </div>
-          <div class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
-            <div class="text-[10px] text-slate-400 uppercase font-mono">Mask IoU</div>
-            <div id="metricIou" class="text-sm font-bold text-brand-400 font-mono">0.895</div>
+          <div class="px-3.5 py-2.5 rounded-2xl bg-slate-900/80 border border-white/[0.08] text-center shadow-inner">
+            <div class="text-[10px] text-slate-400 uppercase font-mono tracking-wider font-medium">SAM 2 Mask IoU</div>
+            <div id="metricIou" class="text-base font-bold text-emerald-400 font-mono mt-0.5">0.895</div>
+            <div class="text-[10px] text-slate-400 font-mono font-medium">Dice: 0.912</div>
           </div>
-          <div class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
-            <div class="text-[10px] text-slate-400 uppercase font-mono">Latency</div>
-            <div id="metricLatency" class="text-sm font-bold text-amber-400 font-mono">34.2 ms</div>
+          <div class="px-3.5 py-2.5 rounded-2xl bg-slate-900/80 border border-white/[0.08] text-center shadow-inner">
+            <div class="text-[10px] text-slate-400 uppercase font-mono tracking-wider font-medium">Inference Latency</div>
+            <div id="metricLatency" class="text-base font-bold text-amber-400 font-mono mt-0.5">34.2 ms</div>
+            <div class="text-[10px] text-slate-400 font-mono font-medium">29.2 FPS Edge</div>
           </div>
-          <div class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
-            <div class="text-[10px] text-slate-400 uppercase font-mono">Oracle</div>
-            <div class="text-sm font-bold text-purple-400 font-mono">EIP-712</div>
+          <div class="px-3.5 py-2.5 rounded-2xl bg-slate-900/80 border border-white/[0.08] text-center shadow-inner">
+            <div class="text-[10px] text-slate-400 uppercase font-mono tracking-wider font-medium">Authenticity</div>
+            <div class="text-base font-bold text-violet-400 font-mono mt-0.5">99.1%</div>
+            <div class="text-[10px] text-violet-300 font-mono font-medium">ELA / 2D FFT</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- WORKSPACE GRID -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- CORE WORKSPACE GRID (VIEWPORT + CO-PROCESSOR) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- LEFT COLUMN: CV VIEWPORT & CONTROLS (7 COLS) -->
+      <!-- LEFT COLUMN: NEURAL VIEWPORT & INSPECTION CONTROLS (7 COLS) -->
       <div class="lg:col-span-7 space-y-4">
         
-        <!-- SCENARIO SELECTOR & UPLOAD TABS -->
-        <div class="glass-card rounded-2xl p-4 space-y-3">
+        <!-- SCENARIO SELECTOR STRIP -->
+        <div class="glass-panel rounded-2xl p-4 space-y-3 border border-white/[0.08]">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
-              <i data-lucide="layers" class="h-4 w-4 text-cyber-cyan"></i>
+            <span class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5 font-mono">
+              <i data-lucide="scan" class="h-4 w-4 text-cyan-400"></i>
               <span>Inspection Test Scenarios</span>
             </span>
-            <label class="cursor-pointer text-xs text-cyber-cyan hover:underline flex items-center space-x-1">
-              <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+            <label class="cursor-pointer text-xs font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-950/60 border border-cyan-800/40 transition">
+              <i data-lucide="upload-cloud" class="h-3.5 w-3.5"></i>
               <span>Upload Custom Photo</span>
               <input type="file" id="imageUploadInput" accept="image/*" class="hidden" onchange="handleCustomImageUpload(event)">
             </label>
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
-            <button onclick="selectScenario('car_damage_severe')" id="btnScenarioCar" class="p-2.5 rounded-xl border text-left transition bg-slate-800/90 border-cyan-500/50 shadow-sm shadow-cyan-500/20">
-              <div class="text-xs font-bold text-white flex items-center justify-between">
-                <span>Automotive</span>
-                <span class="text-[10px] text-cyan-400 font-mono">CarDD</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <!-- Scenario 1: Automotive CarDD -->
+            <button onclick="selectScenario('car_damage_severe')" id="btnScenarioCar" 
+              class="scenario-btn p-3 rounded-xl border text-left transition relative bg-slate-900/80 border-cyan-500/60 shadow-glow-cyan">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                  <i data-lucide="car" class="w-3.5 h-3.5 text-cyan-400"></i>
+                  <span>Automotive</span>
+                </span>
+                <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/50">CarDD</span>
               </div>
-              <div class="text-[11px] text-slate-400 truncate mt-0.5">Front Collision Crush</div>
+              <p class="text-[11px] text-slate-300 line-clamp-1">Front Collision Crush</p>
+              <div class="flex items-center justify-between mt-2 pt-2 border-t border-white/[0.06] text-[10px] font-mono text-slate-400">
+                <span>Severity: <strong class="text-rose-400 font-bold">Grade 4</strong></span>
+                <span class="text-emerald-400 font-bold">$1,420 USDC</span>
+              </div>
             </button>
 
-            <button onclick="selectScenario('solar_panel_crack')" id="btnScenarioSolar" class="p-2.5 rounded-xl border text-left transition bg-slate-900/60 border-slate-700/60 hover:border-slate-500">
-              <div class="text-xs font-bold text-white flex items-center justify-between">
-                <span>Solar Array</span>
-                <span class="text-[10px] text-amber-400 font-mono">DePIN</span>
+            <!-- Scenario 2: Solar Array DePIN -->
+            <button onclick="selectScenario('solar_panel_crack')" id="btnScenarioSolar" 
+              class="scenario-btn p-3 rounded-xl border text-left transition relative bg-slate-900/40 border-white/[0.08] hover:border-white/20">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                  <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
+                  <span>Solar Array</span>
+                </span>
+                <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-800/50">DePIN</span>
               </div>
-              <div class="text-[11px] text-slate-400 truncate mt-0.5">Cell Delamination</div>
+              <p class="text-[11px] text-slate-300 line-clamp-1">Cell Thermal Delamination</p>
+              <div class="flex items-center justify-between mt-2 pt-2 border-t border-white/[0.06] text-[10px] font-mono text-slate-400">
+                <span>Severity: <strong class="text-amber-400 font-bold">Grade 3</strong></span>
+                <span class="text-emerald-400 font-bold">$680 USDC</span>
+              </div>
             </button>
 
-            <button onclick="selectScenario('infrastructure_bridge')" id="btnScenarioBridge" class="p-2.5 rounded-xl border text-left transition bg-slate-900/60 border-slate-700/60 hover:border-slate-500">
-              <div class="text-xs font-bold text-white flex items-center justify-between">
-                <span>Infrastructure</span>
-                <span class="text-[10px] text-purple-400 font-mono">Concrete</span>
+            <!-- Scenario 3: Civil Infrastructure Concrete -->
+            <button onclick="selectScenario('infrastructure_bridge')" id="btnScenarioBridge" 
+              class="scenario-btn p-3 rounded-xl border text-left transition relative bg-slate-900/40 border-white/[0.08] hover:border-white/20">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                  <i data-lucide="building" class="w-3.5 h-3.5 text-violet-400"></i>
+                  <span>Infrastructure</span>
+                </span>
+                <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-violet-950 text-violet-300 border border-violet-800/50">Concrete</span>
               </div>
-              <div class="text-[11px] text-slate-400 truncate mt-0.5">Bridge Shear Stress</div>
+              <p class="text-[11px] text-slate-300 line-clamp-1">Bridge Shear Fracture</p>
+              <div class="flex items-center justify-between mt-2 pt-2 border-t border-white/[0.06] text-[10px] font-mono text-slate-400">
+                <span>Severity: <strong class="text-rose-500 font-bold">Grade 5</strong></span>
+                <span class="text-emerald-400 font-bold">$3,850 USDC</span>
+              </div>
             </button>
           </div>
         </div>
 
-        <!-- INTERACTIVE COMPUTER VISION CANVAS -->
-        <div class="glass-card rounded-2xl p-4 space-y-3 relative">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-              <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
-              <span class="text-xs font-semibold text-slate-200 uppercase tracking-wider">Neural Perception Viewport</span>
-              <span id="defectBadge" class="px-2 py-0.5 text-[10px] font-mono rounded bg-red-950/80 text-red-400 border border-red-500/30">Severity: Grade 4</span>
+        <!-- OPTICAL NEURAL VIEWPORT CANVAS -->
+        <div class="glass-panel rounded-3xl p-5 space-y-3 relative border border-white/[0.08] shadow-2xl">
+          
+          <!-- Viewport Header Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-white/[0.06]">
+            <div class="flex items-center gap-2">
+              <span class="h-2 w-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              <span class="text-xs font-mono font-bold text-slate-200 tracking-wider">NEURAL PERCEPTION HUD</span>
+              <span id="defectBadge" class="px-2 py-0.5 text-[10px] font-mono rounded-md bg-rose-950/80 text-rose-300 border border-rose-800/60 font-semibold">
+                Severity: Grade 4
+              </span>
             </div>
 
-            <!-- TOGGLE CONTROLS -->
-            <div class="flex items-center space-x-2 text-xs">
-              <label class="flex items-center space-x-1 cursor-pointer text-slate-300">
-                <input type="checkbox" id="toggleBBoxes" checked onchange="renderViewport()" class="rounded border-slate-700 bg-slate-900 text-cyan-500 focus:ring-0">
+            <!-- View Layer Toggles -->
+            <div class="flex items-center gap-2 text-xs font-mono">
+              <label class="flex items-center gap-1.5 cursor-pointer px-2 py-1 rounded-lg bg-slate-900/80 border border-white/[0.08] text-slate-300 hover:text-white transition">
+                <input type="checkbox" id="toggleBBoxes" checked onchange="renderViewport()" class="rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-0">
                 <span class="text-[11px]">BBoxes</span>
               </label>
-              <label class="flex items-center space-x-1 cursor-pointer text-slate-300">
-                <input type="checkbox" id="toggleMasks" checked onchange="renderViewport()" class="rounded border-slate-700 bg-slate-900 text-emerald-500 focus:ring-0">
-                <span class="text-[11px]">SAM2 Mask</span>
+              <label class="flex items-center gap-1.5 cursor-pointer px-2 py-1 rounded-lg bg-slate-900/80 border border-white/[0.08] text-slate-300 hover:text-white transition">
+                <input type="checkbox" id="toggleMasks" checked onchange="renderViewport()" class="rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-0">
+                <span class="text-[11px]">SAM 2 Mask</span>
               </label>
-              <label class="flex items-center space-x-1 cursor-pointer text-slate-300">
-                <input type="checkbox" id="toggleHeatmap" checked onchange="renderViewport()" class="rounded border-slate-700 bg-slate-900 text-amber-500 focus:ring-0">
+              <label class="flex items-center gap-1.5 cursor-pointer px-2 py-1 rounded-lg bg-slate-900/80 border border-white/[0.08] text-slate-300 hover:text-white transition">
+                <input type="checkbox" id="toggleHeatmap" checked onchange="renderViewport()" class="rounded border-slate-700 bg-slate-950 text-amber-500 focus:ring-0">
                 <span class="text-[11px]">Depth Grid</span>
               </label>
             </div>
           </div>
 
-          <!-- CANVAS WRAPPER -->
-          <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-800 flex items-center justify-center">
+          <!-- CANVAS WRAPPER (CONTAINED ASPECT RATIO & OPTICAL RETICLE) -->
+          <div class="relative w-full aspect-[16/10] sm:aspect-video rounded-2xl overflow-hidden bg-[#05070d] border border-white/[0.08] flex items-center justify-center shadow-inner group">
+            
+            <!-- Canvas -->
             <canvas id="cvCanvas" class="w-full h-full object-contain block"></canvas>
-            <div id="cvScanLine" class="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent pointer-events-none opacity-0"></div>
+            
+            <!-- HUD Corner Optical Reticles -->
+            <div class="hud-bracket-tl"></div>
+            <div class="hud-bracket-tr"></div>
+            <div class="hud-bracket-bl"></div>
+            <div class="hud-bracket-br"></div>
 
-            <!-- SPINNER OVERLAY -->
-            <div id="cvLoadingOverlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center space-y-3 opacity-0 pointer-events-none transition-opacity">
-              <div class="h-8 w-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
-              <p id="cvLoadingStatus" class="text-xs font-mono text-cyan-400 animate-pulse">Running YOLOv11 + SAM2 Feature Extraction...</p>
+            <!-- Center Viewfinder Reticle -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-30 group-hover:opacity-60 transition">
+              <div class="w-6 h-6 border border-cyan-400/40 rounded-full flex items-center justify-center">
+                <div class="w-1.5 h-1.5 bg-cyan-400 rounded-full"></div>
+              </div>
+            </div>
+
+            <!-- Optical Feed Telemetry Label -->
+            <div class="absolute top-3 left-3 px-2 py-1 rounded-md bg-slate-950/80 backdrop-blur-md border border-white/[0.1] text-[10px] font-mono text-cyan-300 pointer-events-none flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
+              <span>OPTICAL SENSOR #01 &bull; 1920x1080</span>
+            </div>
+
+            <!-- Laser Scan Line -->
+            <div id="cvScanLine" class="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent pointer-events-none opacity-0 shadow-[0_0_15px_#06b6d4]"></div>
+
+            <!-- Loading Spinner & Neural State Overlay -->
+            <div id="cvLoadingOverlay" class="absolute inset-0 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center space-y-3 opacity-0 pointer-events-none transition-all duration-300">
+              <div class="h-10 w-10 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+              <p id="cvLoadingStatus" class="text-xs font-mono text-cyan-400 font-medium animate-pulse tracking-wide">Running YOLOv11 + SAM 2 Feature Extraction...</p>
             </div>
           </div>
 
-          <!-- AUDIT DETAILS FOOTER -->
-          <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
-            <div class="flex items-center space-x-3">
-              <span>Defect: <strong id="defectNameText" class="text-slate-200">Crushed Front Bumper</strong></span>
-              <span>•</span>
-              <span>Damage Ratio: <strong id="damageRatioText" class="text-emerald-400">28.0%</strong></span>
+          <!-- VIEWPORT STATUS & TRIGGER BAR -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs pt-1.5">
+            <div class="flex items-center gap-3 text-slate-400 font-mono text-[11px]">
+              <div>Defect: <strong id="defectNameText" class="text-white font-semibold">Crushed Front Bumper</strong></div>
+              <span class="text-slate-600">&bull;</span>
+              <div>Coverage: <strong id="damageRatioText" class="text-emerald-400 font-bold">28.0%</strong></div>
             </div>
-            <button onclick="triggerFullPipeline()" id="btnRunInference" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-cyber-cyan to-brand-500 hover:opacity-95 text-slate-950 font-bold text-xs flex items-center space-x-1.5 shadow-md shadow-cyan-500/20 transition">
+
+            <button onclick="triggerFullPipeline()" id="btnRunInference" 
+              class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition active:scale-[0.98]">
               <i data-lucide="play" class="h-3.5 w-3.5 fill-current"></i>
               <span>Re-Run Agent Inspection</span>
             </button>
@@ -252,108 +408,179 @@
       <!-- RIGHT COLUMN: MULTI-AGENT REASONING & ON-CHAIN SETTLEMENT (5 COLS) -->
       <div class="lg:col-span-5 space-y-4">
 
-        <!-- MULTI-AGENT EXECUTION LOGS -->
-        <div class="glass-card rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
-              <i data-lucide="bot" class="h-4 w-4 text-emerald-400"></i>
-              <span>Autonomous Agent Co-Processor</span>
-            </span>
-            <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 flex items-center space-x-1">
+        <!-- 4-AGENT CO-PROCESSOR TIMELINE -->
+        <div class="glass-panel rounded-3xl p-5 space-y-3.5 border border-white/[0.08] shadow-xl">
+          <div class="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+            <div class="flex items-center gap-2">
+              <div class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
+                <i data-lucide="cpu" class="h-4 w-4"></i>
+              </div>
+              <span class="text-xs font-bold text-white uppercase tracking-wider font-mono">LangGraph Co-Processor</span>
+            </div>
+            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
               <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-              <span>Active</span>
+              <span>4 Agents Online</span>
             </span>
           </div>
 
-          <!-- STEP LOGS SCROLL CONTAINER -->
-          <div id="agentLogsContainer" class="space-y-2 max-h-[220px] overflow-y-auto custom-scrollbar pr-1">
+          <!-- Dynamic Agent Execution Steps -->
+          <div id="agentLogsContainer" class="space-y-2 max-h-[240px] overflow-y-auto pr-1">
             <!-- Dynamically populated -->
           </div>
         </div>
 
         <!-- ON-CHAIN SETTLEMENT ACTION CARD -->
-        <div class="glass-card glass-card-glow rounded-2xl p-5 space-y-4 border border-cyan-500/30 relative">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-              <div class="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-400">
-                <i data-lucide="coins" class="h-4 w-4"></i>
+        <div class="glass-panel rounded-3xl p-5 space-y-4 border border-cyan-500/25 relative shadow-2xl shadow-cyan-950/40">
+          <div class="flex items-center justify-between pb-3 border-b border-white/[0.06]">
+            <div class="flex items-center gap-2">
+              <div class="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400">
+                <i data-lucide="shield-check" class="h-4 w-4"></i>
               </div>
-              <span class="text-xs font-bold text-white uppercase tracking-wider">Verifiable Escrow Settlement</span>
+              <span class="text-xs font-bold text-white uppercase tracking-wider font-mono">Verifiable Escrow Settlement</span>
             </div>
-            <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-slate-800 text-slate-300 border border-slate-700">USDC / Base</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-slate-900 text-cyan-300 border border-cyan-800/40 font-semibold">
+              USDC &bull; Base Sepolia
+            </span>
           </div>
 
-          <!-- PAYOUT DISPLAY -->
-          <div class="flex items-baseline justify-between border-b border-slate-800/80 pb-3">
+          <!-- Payout Headline -->
+          <div class="flex items-baseline justify-between bg-slate-950/60 p-4 rounded-2xl border border-white/[0.06]">
             <div>
-              <span class="text-xs text-slate-400">Approved Actuarial Payout:</span>
-              <div class="text-2xl font-extrabold text-white font-mono flex items-center space-x-1">
-                <span class="text-cyber-cyan">$</span>
+              <span class="text-[11px] text-slate-400 font-mono uppercase tracking-wider">Approved Settlement</span>
+              <div class="text-2xl sm:text-3xl font-extrabold text-white font-mono flex items-baseline gap-1 mt-0.5">
+                <span class="text-cyan-400 font-bold">$</span>
                 <span id="settlementPayoutText">1,420.00</span>
-                <span class="text-xs text-slate-400 font-sans font-normal ml-1">USDC</span>
+                <span class="text-xs font-sans text-slate-400 font-normal">USDC</span>
               </div>
             </div>
             <div class="text-right">
               <span class="text-[10px] text-slate-400 uppercase font-mono">Claim ID</span>
-              <div id="claimIdBadge" class="text-xs font-mono font-bold text-cyan-400">CLM-839210</div>
+              <div id="claimIdBadge" class="text-xs font-mono font-bold text-cyan-300 bg-cyan-950/80 px-2 py-1 rounded-md border border-cyan-800/50 mt-1">
+                CLM-839210
+              </div>
             </div>
           </div>
 
-          <!-- PROOF & SIGNATURE DETAILS -->
-          <div class="space-y-2 text-xs font-mono">
-            <div class="flex items-center justify-between text-slate-400">
-              <span>IPFS Evidence:</span>
-              <span id="ipfsCidText" class="text-cyan-400 truncate max-w-[190px]">bafybeic73x94z88...</span>
+          <!-- Cryptographic Proof Details -->
+          <div class="space-y-2 text-xs font-mono bg-slate-900/40 p-3 rounded-2xl border border-white/[0.06]">
+            <div class="flex items-center justify-between text-slate-400 gap-2">
+              <span class="shrink-0">IPFS Evidence:</span>
+              <span id="ipfsCidText" class="text-cyan-300 truncate font-semibold" title="Click to copy">bafybeic73x94z88...</span>
             </div>
-            <div class="flex items-center justify-between text-slate-400">
-              <span>Oracle Signer:</span>
-              <span class="text-slate-300 truncate max-w-[190px]">0x2A6261d5e6ce...</span>
+            <div class="flex items-center justify-between text-slate-400 gap-2">
+              <span class="shrink-0">Oracle Signer:</span>
+              <span class="text-slate-300 truncate" title="Base Sepolia Oracle">0x2A6261d5e6ce...</span>
             </div>
-            <div class="flex items-center justify-between text-slate-400">
-              <span>EIP-712 Signature:</span>
-              <span id="sigPreviewText" class="text-purple-400 truncate max-w-[190px]">0x82f4c9...verified</span>
+            <div class="flex items-center justify-between text-slate-400 gap-2">
+              <span class="shrink-0">EIP-712 Sig:</span>
+              <span id="sigPreviewText" class="text-violet-400 truncate">0x82f4c9...verified</span>
             </div>
           </div>
 
-          <!-- ACTION BUTTON -->
-          <button id="btnSettleBlockchain" onclick="executeOnChainSettlement()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:opacity-95 text-slate-950 font-extrabold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-lg shadow-emerald-500/20 transition active:scale-[0.99]">
-            <i data-lucide="check-check" class="h-4 w-4"></i>
+          <!-- Action Button: Settle on Base Sepolia -->
+          <button id="btnSettleBlockchain" onclick="executeOnChainSettlement()" 
+            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:via-teal-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition active:scale-[0.99]">
+            <i data-lucide="send" class="h-4 w-4"></i>
             <span>Authorize & Settle on Base Sepolia</span>
           </button>
 
-          <!-- SETTLEMENT RECEIPT (HIDDEN INITIALLY) -->
-          <div id="settlementReceipt" class="hidden rounded-xl bg-slate-950/90 border border-emerald-500/40 p-3 space-y-1.5 text-xs font-mono">
+          <!-- Settlement Receipt (Dynamic on execution) -->
+          <div id="settlementReceipt" class="hidden rounded-2xl bg-slate-950/90 border border-emerald-500/50 p-3.5 space-y-2 text-xs font-mono">
             <div class="flex items-center justify-between text-emerald-400 font-bold">
-              <span class="flex items-center space-x-1">
-                <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
+              <span class="flex items-center gap-1.5">
+                <i data-lucide="check-circle" class="h-4 w-4"></i>
                 <span>SETTLED ON BASE SEPOLIA</span>
               </span>
-              <span class="text-[10px] text-slate-400">Block #18492104</span>
+              <span class="text-[10px] text-slate-400 font-mono">Block #18492104</span>
             </div>
-            <div class="text-[11px] text-slate-300 break-all">
-              Tx: <a id="txHashLink" href="#" target="_blank" class="text-cyber-cyan hover:underline">0x8a91f...</a>
+            <div class="text-[11px] text-slate-300 break-all bg-slate-900/90 p-2 rounded-lg border border-white/[0.06]">
+              Tx Hash: <a id="txHashLink" href="#" target="_blank" class="text-cyan-400 hover:underline">0x8a91f...</a>
             </div>
           </div>
+
         </div>
 
       </div>
 
     </div>
 
-    <!-- CAREER & ACADEMIC SHOWCASE COMPONENT -->
-    <footer class="glass-card rounded-2xl p-4 text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3 border border-slate-800">
-      <div class="flex items-center space-x-2">
+    <!-- FOOTER & ACADEMIC CREDENTIALS -->
+    <footer class="glass-panel rounded-3xl p-5 text-xs text-slate-400 border border-white/[0.08] flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
         <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
-        <span>AegisVision Portfolio Architecture: <strong class="text-slate-200">PyTorch (YOLOv11/SAM2)</strong> + <strong class="text-slate-200">LangGraph Agents</strong> + <strong class="text-slate-200">Solidity Escrow (Base Sepolia)</strong></span>
+        <span>
+          <strong class="text-slate-200">AegisVision</strong> &bull; Aurora Higher Education and Research Academy &bull; Department of CSE-DS
+        </span>
       </div>
-      <div class="flex items-center space-x-4">
-        <span>Target: <strong class="text-brand-400">₹24L–₹30L LPA AI/Web3 Roles</strong></span>
-        <span>•</span>
-        <a href="https://github.com/JeedimetlaCharan704/aegis-vision" target="_blank" class="text-cyber-cyan hover:underline font-mono">GitHub Repo &rarr;</a>
+      <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+        <span>Lead: <strong class="text-slate-200">Jeedimetla Charan (241U1R3026)</strong></span>
+        <span class="text-slate-600">&bull;</span>
+        <span>Team: <strong class="text-slate-200">Rakesh Jakkula (214U1R3020)</strong></span>
+        <span class="text-slate-600">&bull;</span>
+        <a href="https://github.com/JeedimetlaCharan704/aegis-vision" target="_blank" class="text-cyan-400 hover:underline flex items-center gap-1">
+          <span>GitHub</span>
+          <i data-lucide="external-link" class="w-3 h-3"></i>
+        </a>
       </div>
     </footer>
 
   </main>
+
+  <!-- ARCHITECTURE & RESEARCH MODAL -->
+  <div id="architectureModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#0b101d] border border-white/[0.1] rounded-3xl max-w-4xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 rounded-xl bg-cyan-500/10 text-cyan-400">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">System Architecture & Pipeline Blueprint</h3>
+            <p class="text-xs text-slate-400">YOLOv11s &bull; MobileSAM 2 &bull; LangGraph Agents &bull; Base Sepolia L2</p>
+          </div>
+        </div>
+        <button onclick="closeArchitectureModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Diagram Tabs -->
+      <div class="flex flex-wrap gap-2 text-xs font-mono">
+        <button onclick="showDiagram('high_level')" id="tabHighLevel" class="px-3 py-1.5 rounded-lg bg-cyan-950 text-cyan-300 border border-cyan-800/60 font-semibold">
+          1. High-Level Architecture
+        </button>
+        <button onclick="showDiagram('cv_pipeline')" id="tabCvPipeline" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 border border-white/[0.08] hover:text-white">
+          2. Perception & Segmentation
+        </button>
+        <button onclick="showDiagram('forensics')" id="tabForensics" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 border border-white/[0.08] hover:text-white">
+          3. Dual-Domain ELA / FFT
+        </button>
+        <button onclick="showDiagram('langgraph')" id="tabLangGraph" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 border border-white/[0.08] hover:text-white">
+          4. LangGraph Multi-Agent
+        </button>
+        <button onclick="showDiagram('settlement')" id="tabSettlement" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 border border-white/[0.08] hover:text-white">
+          5. Smart Contract Settlement
+        </button>
+      </div>
+
+      <!-- Diagram Image Container -->
+      <div class="rounded-2xl overflow-hidden bg-slate-950 border border-white/[0.08] p-3 text-center">
+        <img id="diagramImage" src="/report_images/fig1_high_level_architecture.png" alt="Architecture Diagram" class="max-h-[460px] mx-auto object-contain rounded-xl">
+        <p id="diagramCaption" class="text-xs text-slate-400 mt-2 font-mono">Figure 1: High-Level End-to-End Autonomous Inspection & Settlement Architecture</p>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-between pt-2 border-t border-white/[0.06] text-xs">
+        <span class="text-slate-400 font-mono">IEEE Format &bull; 3rd Year CSE-DS Research Project</span>
+        <button onclick="closeArchitectureModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium transition">
+          Close Window
+        </button>
+      </div>
+
+    </div>
+  </div>
 
   <!-- JAVASCRIPT ENGINE -->
   <script>
@@ -371,23 +598,23 @@
       car_damage_severe: {
         title: 'Automotive Frontal Collision',
         url: 'https://images.unsplash.com/photo-1543393470-bce4916a23b9?auto=format&fit=crop&w=800&q=80',
-        defectType: 'Crushed Bumper & Radiator Piercing',
+        defectType: 'Crushed Front Bumper & Radiator Piercing',
         severity: 4,
         bboxes: [{ ymin: 240, xmin: 160, ymax: 560, xmax: 600, label: 'structural_crush', score: 0.96 }],
         segmentationRatio: 0.28,
         cost: 1420.00
       },
       solar_panel_crack: {
-        title: 'Solar Array Fracture',
+        title: 'Solar Array Thermal Fracture',
         url: 'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80',
-        defectType: 'Micro-crack & Cell Burnout',
+        defectType: 'Micro-crack Delamination & Cell Burnout',
         severity: 3,
         bboxes: [{ ymin: 180, xmin: 260, ymax: 450, xmax: 580, label: 'silicon_microfracture', score: 0.93 }],
         segmentationRatio: 0.14,
         cost: 680.00
       },
       infrastructure_bridge: {
-        title: 'Bridge Concrete Shear Stress',
+        title: 'Bridge Concrete Shear Fracture',
         url: 'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=800&q=80',
         defectType: 'Reinforced Pier Shear Fracture',
         severity: 5,
@@ -402,6 +629,17 @@
       selectScenario('car_damage_severe');
     });
 
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-[-20px]');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-[-20px]');
+      }, 3000);
+    }
+
     function selectScenario(scenarioKey) {
       state.activeScenario = scenarioKey;
       state.customImageLoaded = false;
@@ -410,15 +648,16 @@
       ['btnScenarioCar', 'btnScenarioSolar', 'btnScenarioBridge'].forEach(id => {
         const btn = document.getElementById(id);
         if (btn) {
-          btn.className = "p-2.5 rounded-xl border text-left transition bg-slate-900/60 border-slate-700/60 hover:border-slate-500";
+          btn.className = "scenario-btn p-3 rounded-xl border text-left transition relative bg-slate-900/40 border-white/[0.08] hover:border-white/20";
         }
       });
+
       if (scenarioKey === 'car_damage_severe') {
-        document.getElementById('btnScenarioCar').className = "p-2.5 rounded-xl border text-left transition bg-slate-800/90 border-cyan-500/50 shadow-sm shadow-cyan-500/20";
+        document.getElementById('btnScenarioCar').className = "scenario-btn p-3 rounded-xl border text-left transition relative bg-slate-900/80 border-cyan-500/60 shadow-glow-cyan";
       } else if (scenarioKey === 'solar_panel_crack') {
-        document.getElementById('btnScenarioSolar').className = "p-2.5 rounded-xl border text-left transition bg-slate-800/90 border-cyan-500/50 shadow-sm shadow-cyan-500/20";
+        document.getElementById('btnScenarioSolar').className = "scenario-btn p-3 rounded-xl border text-left transition relative bg-slate-900/80 border-cyan-500/60 shadow-glow-cyan";
       } else if (scenarioKey === 'infrastructure_bridge') {
-        document.getElementById('btnScenarioBridge').className = "p-2.5 rounded-xl border text-left transition bg-slate-800/90 border-cyan-500/50 shadow-sm shadow-cyan-500/20";
+        document.getElementById('btnScenarioBridge').className = "scenario-btn p-3 rounded-xl border text-left transition relative bg-slate-900/80 border-cyan-500/60 shadow-glow-cyan";
       }
 
       const scen = scenarios[scenarioKey];
@@ -443,18 +682,19 @@
         };
       };
       reader.readAsDataURL(file);
+      showToast('Custom photo ingested into neural pipeline');
     }
 
     async function triggerFullPipeline(customBase64 = null) {
       if (state.isInspecting) return;
       state.isInspecting = true;
 
-      // Show loader overlay
+      // Show loader overlay & scanline
       const overlay = document.getElementById('cvLoadingOverlay');
       const scanLine = document.getElementById('cvScanLine');
       overlay.classList.remove('opacity-0', 'pointer-events-none');
       scanLine.classList.remove('opacity-0');
-      scanLine.classList.add('animate-pulse');
+      scanLine.classList.add('animate-laser');
 
       document.getElementById('settlementReceipt').classList.add('hidden');
 
@@ -483,6 +723,7 @@
       } finally {
         state.isInspecting = false;
         overlay.classList.add('opacity-0', 'pointer-events-none');
+        scanLine.classList.remove('animate-laser');
         scanLine.classList.add('opacity-0');
         renderViewport();
       }
@@ -491,7 +732,14 @@
     function updateUIWithInspection(data) {
       document.getElementById('defectNameText').innerText = data.perception.defectType;
       document.getElementById('damageRatioText').innerText = (data.perception.surfaceMaskRatio * 100).toFixed(1) + '%';
-      document.getElementById('defectBadge').innerText = `Severity: Grade ${data.perception.severityGrade}`;
+      
+      const badge = document.getElementById('defectBadge');
+      badge.innerText = `Severity: Grade ${data.perception.severityGrade}`;
+      if (data.perception.severityGrade >= 4) {
+        badge.className = "px-2 py-0.5 text-[10px] font-mono rounded-md bg-rose-950/80 text-rose-300 border border-rose-800/60 font-semibold";
+      } else {
+        badge.className = "px-2 py-0.5 text-[10px] font-mono rounded-md bg-amber-950/80 text-amber-300 border border-amber-800/60 font-semibold";
+      }
       
       document.getElementById('metricMap').innerText = data.perception.metrics.mAP50.toFixed(3);
       document.getElementById('metricIou').innerText = data.perception.metrics.iou.toFixed(3);
@@ -499,21 +747,24 @@
 
       document.getElementById('settlementPayoutText').innerText = Number(data.settlement.totalPayout).toLocaleString('en-US', { minimumFractionDigits: 2 });
       document.getElementById('claimIdBadge').innerText = data.claimId;
-      document.getElementById('ipfsCidText').innerText = data.blockchainProof.ipfsCid.slice(0, 16) + '...';
-      document.getElementById('sigPreviewText').innerText = data.blockchainProof.signature.slice(0, 14) + '...verified';
+      document.getElementById('ipfsCidText').innerText = data.blockchainProof.ipfsCid.slice(0, 18) + '...';
+      document.getElementById('sigPreviewText').innerText = data.blockchainProof.signature.slice(0, 16) + '...verified';
 
-      // Populate agent logs
+      // Populate interactive agent execution steps
       const container = document.getElementById('agentLogsContainer');
       container.innerHTML = '';
-      (data.agentExecutionLogs || []).forEach(log => {
+      (data.agentExecutionLogs || []).forEach((log, idx) => {
         const div = document.createElement('div');
-        div.className = "p-2 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px] font-mono space-y-0.5";
+        div.className = "p-3 rounded-2xl bg-slate-900/70 border border-white/[0.06] text-xs font-mono space-y-1 transition hover:border-white/20";
         div.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="text-cyan-400 font-bold">${log.agent}</span>
-            <span class="text-[9px] text-emerald-400 uppercase px-1 py-0.2 bg-emerald-950/60 rounded">${log.status}</span>
+            <span class="text-cyan-300 font-bold flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+              <span>${log.agent}</span>
+            </span>
+            <span class="text-[9px] text-emerald-400 uppercase font-semibold px-1.5 py-0.5 bg-emerald-950/70 border border-emerald-800/50 rounded-full">${log.status}</span>
           </div>
-          <p class="text-slate-300 leading-snug">${log.details}</p>
+          <p class="text-[11px] text-slate-300 font-sans leading-relaxed pl-3">${log.details}</p>
         `;
         container.appendChild(div);
       });
@@ -525,8 +776,9 @@
       if (!canvas || !state.currentImage || !state.currentImage.complete) return;
 
       const ctx = canvas.getContext('2d');
-      canvas.width = 800;
-      canvas.height = 450;
+      // Set high-res canvas dimensions
+      canvas.width = 1280;
+      canvas.height = 720;
 
       // Draw background image
       ctx.drawImage(state.currentImage, 0, 0, canvas.width, canvas.height);
@@ -537,12 +789,12 @@
 
       const bboxes = state.inspectionData?.perception?.bboxes || scenarios[state.activeScenario].bboxes;
 
-      // Draw SAM 2 Segmentation Mask
+      // 1. Draw SAM 2 Instance Mask
       if (showMasks) {
         ctx.save();
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.35)'; // Brand emerald mask
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.32)';
         ctx.strokeStyle = '#10b981';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.5;
 
         bboxes.forEach(box => {
           const w = (box.xmax - box.xmin) * (canvas.width / 800);
@@ -551,19 +803,26 @@
           const cy = box.ymin * (canvas.height / 800) + h / 2;
 
           ctx.beginPath();
-          ctx.ellipse(cx, cy, w * 0.45, h * 0.45, 0, 0, 2 * Math.PI);
+          ctx.ellipse(cx, cy, w * 0.46, h * 0.44, 0, 0, 2 * Math.PI);
           ctx.fill();
+          ctx.stroke();
+
+          // Organic perimeter notches
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, w * 0.48, h * 0.46, 0, 0, 2 * Math.PI);
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.4)';
+          ctx.lineWidth = 1;
           ctx.stroke();
         });
         ctx.restore();
       }
 
-      // Draw Depth/Severity Heatmap Grid
+      // 2. Draw Depth / Isometric Heatmap Grid
       if (showHeatmap) {
         ctx.save();
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.18)';
         ctx.lineWidth = 1;
-        const step = 40;
+        const step = 50;
         for (let x = 0; x < canvas.width; x += step) {
           ctx.beginPath();
           ctx.moveTo(x, 0);
@@ -579,7 +838,7 @@
         ctx.restore();
       }
 
-      // Draw YOLO Bounding Boxes
+      // 3. Draw YOLO Bounding Boxes (Modern Rounded + HUD Corners)
       if (showBBoxes) {
         ctx.save();
         bboxes.forEach(box => {
@@ -588,20 +847,49 @@
           const w = (box.xmax - box.xmin) * (canvas.width / 800);
           const h = (box.ymax - box.ymin) * (canvas.height / 800);
 
+          // Subtle box fill
+          ctx.fillStyle = 'rgba(6, 182, 212, 0.08)';
+          ctx.fillRect(x, y, w, h);
+
           // Box border
-          ctx.strokeStyle = '#06b6d4'; // Cyber cyan
+          ctx.strokeStyle = '#06b6d4';
           ctx.lineWidth = 2.5;
           ctx.strokeRect(x, y, w, h);
 
-          // Label badge
-          ctx.fillStyle = '#06b6d4';
-          const label = `${box.label || 'defect'} ${(box.score * 100 || 95).toFixed(0)}%`;
-          ctx.font = 'bold 11px monospace';
-          const textW = ctx.measureText(label).width + 8;
-          ctx.fillRect(x, Math.max(0, y - 18), textW, 18);
+          // Optical HUD Corner marks on box
+          const cornerLen = 16;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
 
-          ctx.fillStyle = '#090d16';
-          ctx.fillText(label, x + 4, Math.max(12, y - 5));
+          // Top-left
+          ctx.beginPath();
+          ctx.moveTo(x, y + cornerLen);
+          ctx.lineTo(x, y);
+          ctx.lineTo(x + cornerLen, y);
+          ctx.stroke();
+
+          // Bottom-right
+          ctx.beginPath();
+          ctx.moveTo(x + w, y + h - cornerLen);
+          ctx.lineTo(x + w, y + h);
+          ctx.lineTo(x + w - cornerLen, y + h);
+          ctx.stroke();
+
+          // Sleek Floating Label Tag
+          const label = `${(box.label || 'defect').toUpperCase()} ${(box.score * 100 || 95).toFixed(0)}%`;
+          ctx.font = 'bold 13px "JetBrains Mono", monospace';
+          const textW = ctx.measureText(label).width + 16;
+          
+          // Badge background
+          ctx.fillStyle = 'rgba(6, 15, 30, 0.9)';
+          ctx.strokeStyle = '#06b6d4';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(x, Math.max(0, y - 26), textW, 24);
+          ctx.strokeRect(x, Math.max(0, y - 26), textW, 24);
+
+          // Badge text
+          ctx.fillStyle = '#22d3ee';
+          ctx.fillText(label, x + 8, Math.max(16, y - 9));
         });
         ctx.restore();
       }
@@ -611,8 +899,8 @@
       if (!state.inspectionData) return;
 
       const btn = document.getElementById('btnSettleBlockchain');
-      const originalText = btn.innerHTML;
-      btn.innerHTML = `<span class="animate-spin inline-block mr-2">&#9696;</span> Broadcasting to Base Sepolia...`;
+      const originalHtml = btn.innerHTML;
+      btn.innerHTML = `<span class="animate-spin inline-block mr-2">&#9696;</span> Broadcasting to Base Sepolia L2...`;
       btn.disabled = true;
 
       try {
@@ -635,14 +923,15 @@
         if (result.success) {
           const receiptDiv = document.getElementById('settlementReceipt');
           const txLink = document.getElementById('txHashLink');
-          txLink.innerText = result.transaction.transactionHash.slice(0, 20) + '...';
+          txLink.innerText = result.transaction.transactionHash.slice(0, 24) + '...';
           txLink.href = result.transaction.explorerUrl;
           receiptDiv.classList.remove('hidden');
+          showToast('Settlement broadcast confirmed on Base Sepolia!');
         }
       } catch (err) {
-        alert('Settlement failed: ' + err.message);
+        showToast('Settlement failed: ' + err.message);
       } finally {
-        btn.innerHTML = originalText;
+        btn.innerHTML = originalHtml;
         btn.disabled = false;
         lucide.createIcons();
       }
@@ -655,6 +944,7 @@
           if (accounts.length > 0) {
             state.connectedAccount = accounts[0];
             document.getElementById('walletBtnText').innerText = accounts[0].slice(0, 6) + '...' + accounts[0].slice(-4);
+            showToast('Wallet connected: ' + accounts[0].slice(0, 6) + '...');
           }
         } catch (e) {
           console.warn('User rejected wallet connection:', e);
@@ -663,6 +953,66 @@
         // Fallback demo account
         state.connectedAccount = '0x2A6261d5e6ce20456aad4Bdf59a30C9CD243f260';
         document.getElementById('walletBtnText').innerText = '0x2A62...f260';
+        showToast('Demo Wallet connected (0x2A62...f260)');
+      }
+    }
+
+    // Architecture Modal handlers
+    function openArchitectureModal() {
+      document.getElementById('architectureModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeArchitectureModal() {
+      document.getElementById('architectureModal').classList.add('hidden');
+    }
+
+    const diagrams = {
+      high_level: {
+        src: '/report_images/fig1_high_level_architecture.png',
+        caption: 'Figure 1: High-Level End-to-End Autonomous Inspection & Settlement Architecture'
+      },
+      cv_pipeline: {
+        src: '/report_images/fig2_cv_perception_pipeline.png',
+        caption: 'Figure 2: Computer Vision Perception Pipeline fusing YOLOv11s & MobileSAM 2'
+      },
+      forensics: {
+        src: '/report_images/fig5_forensic_ela_analysis.png',
+        caption: 'Figure 3: Dual-Domain Forensic Anti-Spoofing via Error Level Analysis (ELA) and Fourier 2D FFT'
+      },
+      langgraph: {
+        src: '/report_images/fig7_langgraph_swarm_architecture.png',
+        caption: 'Figure 4: LangGraph 4-Agent Co-Processor Directed Acyclic Graph (DAG) Workflow'
+      },
+      settlement: {
+        src: '/report_images/fig8_smart_contract_settlement.png',
+        caption: 'Figure 5: Verifiable EIP-712 Smart Contract Escrow Settlement Protocol on Base Sepolia'
+      }
+    };
+
+    function showDiagram(key) {
+      const d = diagrams[key];
+      if (!d) return;
+
+      document.getElementById('diagramImage').src = d.src;
+      document.getElementById('diagramCaption').innerText = d.caption;
+
+      ['tabHighLevel', 'tabCvPipeline', 'tabForensics', 'tabLangGraph', 'tabSettlement'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.className = "px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 border border-white/[0.08] hover:text-white";
+        }
+      });
+
+      const activeMap = {
+        high_level: 'tabHighLevel',
+        cv_pipeline: 'tabCvPipeline',
+        forensics: 'tabForensics',
+        langgraph: 'tabLangGraph',
+        settlement: 'tabSettlement'
+      };
+      const activeBtn = document.getElementById(activeMap[key]);
+      if (activeBtn) {
+        activeBtn.className = "px-3 py-1.5 rounded-lg bg-cyan-950 text-cyan-300 border border-cyan-800/60 font-semibold";
       }
     }
   </script>

@@ -1,0 +1,13 @@
+{
+  "name": "aegis-vision",
+  "version": "1.0.0",
+  "description": "AegisVision: Autonomous Multi-Agent Visual Inspection & Verifiable Smart Contract Settlement Protocol",
+  "main": "api/vision-inspect.js",
+  "scripts": {
+    "start": "node api/vision-inspect.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "ethers": "^6.13.2"
+  }
+}

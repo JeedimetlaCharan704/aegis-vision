@@ -1,0 +1,8 @@
+node_modules
+.env
+.vercel
+*.pt
+*.pth
+*.onnx
+__pycache__
+.DS_Store

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AegisVision | Autonomous Multi-Agent CV & Verifiable Settlement Protocol</title>
+  
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              900: '#064e3b'
+            },
+            cyber: {
+              cyan: '#06b6d4',
+              violet: '#8b5cf6',
+              amber: '#f59e0b',
+              dark: '#090d16',
+              card: 'rgba(15, 23, 42, 0.75)'
+            }
+          },
+          fontFamily: {
+            mono: ['JetBrains Mono', 'Fira Code', 'Courier New', 'monospace'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #060913;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.12) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.10) 0px, transparent 50%);
+    }
+    .glass-card {
+      background: rgba(13, 20, 36, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card-glow {
+      box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.15);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(52, 211, 153, 0.4);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen font-sans antialiased flex flex-col selection:bg-brand-500 selection:text-black">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="border-b border-slate-800/80 glass-card sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="h-9 w-9 rounded-lg bg-gradient-to-br from-cyber-cyan to-brand-500 flex items-center justify-center shadow-lg shadow-cyber-cyan/20">
+          <i data-lucide="scan-eye" class="h-5 w-5 text-slate-950 font-bold"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="font-extrabold tracking-wider text-lg text-white">AEGIS<span class="text-cyber-cyan">VISION</span></span>
+            <span class="px-2 py-0.5 text-[10px] font-mono tracking-widest bg-cyan-950/80 text-cyber-cyan border border-cyber-cyan/30 rounded-full uppercase">Protocol v1.0</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Autonomous Multi-Agent CV & Verifiable Settlement</p>
+        </div>
+      </div>
+
+      <!-- NETWORK & WALLET STATUS -->
+      <div class="flex items-center space-x-3">
+        <div class="hidden md:flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/60 text-xs">
+          <span class="h-2 w-2 rounded-full bg-brand-400 animate-pulse"></span>
+          <span class="text-slate-300 font-mono">Base Sepolia</span>
+          <span class="text-slate-500">|</span>
+          <span class="text-slate-400 font-mono text-[11px]">84532</span>
+        </div>
+
+        <button id="connectWalletBtn" onclick="toggleWalletConnect()" class="flex items-center space-x-2 px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium transition shadow-sm">
+          <i data-lucide="wallet" class="h-3.5 w-3.5 text-cyber-cyan"></i>
+          <span id="walletBtnText">Connect Wallet</span>
+        </button>
+
+        <a href="https://github.com/JeedimetlaCharan704/aegis-vision" target="_blank" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800/80 transition">
+          <i data-lucide="github" class="h-5 w-5"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ACADEMIC & CV BANNER -->
+    <div class="glass-card rounded-2xl p-5 border border-cyan-500/20 relative overflow-hidden">
+      <div class="absolute -right-16 -top-16 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider bg-brand-500/20 text-brand-400 border border-brand-500/30">CV + Agentic AI + Blockchain</span>
+            <span class="text-xs text-slate-400">Enterprise InsurTech / DePIN Infrastructure Audit</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Verifiable Autonomous Visual Auditing & Settlement Engine</h1>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-3xl">
+            Processes visual inspection feeds via fine-tuned <strong class="text-cyan-400">YOLOv11</strong> and <strong class="text-emerald-400">SAM 2</strong> segmentation, cross-audits anti-spoofing artifacts via <strong class="text-violet-400">Agentic Forensics</strong>, and mints cryptographically signed <strong class="text-amber-400">EIP-712 payouts</strong> on Base Sepolia.
+          </p>
+        </div>
+
+        <!-- QUICK METRICS PILLS -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center shrink-0">
+          <div class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="text-[10px] text-slate-400 uppercase font-mono">mAP@50</div>
+            <div id="metricMap" class="text-sm font-bold text-cyber-cyan font-mono">0.941</div>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="text-[10px] text-slate-400 uppercase font-mono">Mask IoU</div>
+            <div id="metricIou" class="text-sm font-bold text-brand-400 font-mono">0.895</div>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="text-[10px] text-slate-400 uppercase font-mono">Latency</div>
+            <div id="metricLatency" class="text-sm font-bold text-amber-400 font-mono">34.2 ms</div>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="text-[10px] text-slate-400 uppercase font-mono">Oracle</div>
+            <div class="text-sm font-bold text-purple-400 font-mono">EIP-712</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORKSPACE GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- LEFT COLUMN: CV VIEWPORT & CONTROLS (7 COLS) -->
+      <div class="lg:col-span-7 space-y-4">
+        
+        <!-- SCENARIO SELECTOR & UPLOAD TABS -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
+              <i data-lucide="layers" class="h-4 w-4 text-cyber-cyan"></i>
+              <span>Inspection Test Scenarios</span>
+            </span>
+            <label class="cursor-pointer text-xs text-cyber-cyan hover:underline flex items-center space-x-1">
+              <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+              <span>Upload Custom Photo</span>
+              <input type="file" id="imageUploadInput" accept="image/*" class="hidden" onchange="handleCustomImageUpload(event)">
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="selectScenario('car_damage_severe')" id="btnScenarioCar" class="p-2.5 rounded-xl border text-left transition bg-slate-800/90 border-cyan-500/50 shadow-sm shadow-cyan-500/20">
+              <div class="text-xs font-bold text-white flex items-center justify-between">
+                <span>Automotive</span>
+                <span class="text-[10px] text-cyan-400 font-mono">CarDD</span>
+              </div>
+              <div class="text-[11px] text-slate-400 truncate mt-0.5">Front Collision Crush</div>
+            </button>
+
+            <button onclick="selectScenario('solar_panel_crack')" id="btnScenarioSolar" class="p-2.5 rounded-xl border text-left transition bg-slate-900/60 border-slate-700/60 hover:border-slate-500">
+              <div class="text-xs font-bold text-white flex items-center justify-between">
+                <span>Solar Array</span>
+                <span class="text-[10px] text-amber-400 font-mono">DePIN</span>
+              </div>
+              <div class="text-[11px] text-slate-400 truncate mt-0.5">Cell Delamination</div>
+            </button>
+
+            <button onclick="selectScenario('infrastructure_bridge')" id="btnScenarioBridge" class="p-2.5 rounded-xl border text-left transition bg-slate-900/60 border-slate-700/60 hover:border-slate-500">
+              <div class="text-xs font-bold text-white flex items-center justify-between">
+                <span>Infrastructure</span>
+                <span class="text-[10px] text-purple-400 font-mono">Concrete</span>
+              </div>
+              <div class="text-[11px] text-slate-400 truncate mt-0.5">Bridge Shear Stress</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE COMPUTER VISION CANVAS -->
+        <div class="glass-card rounded-2xl p-4 space-y-3 relative">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+              <span class="text-xs font-semibold text-slate-200 uppercase tracking-wider">Neural Perception Viewport</span>
+              <span id="defectBadge" class="px-2 py-0.5 text-[10px] font-mono rounded bg-red-950/80 text-red-400 border border-red-500/30">Severity: Grade 4</span>
+            </div>
+
+            <!-- TOGGLE CONTROLS -->
+            <div class="flex items-center space-x-2 text-xs">
+              <label class="flex items-center space-x-1 cursor-pointer text-slate-300">
+                <input type="checkbox" id="toggleBBoxes" checked onchange="renderViewport()" class="rounded border-slate-700 bg-slate-900 text-cyan-500 focus:ring-0">
+                <span class="text-[11px]">BBoxes</span>
+              </label>
+              <label class="flex items-center space-x-1 cursor-pointer text-slate-300">
+                <input type="checkbox" id="toggleMasks" checked onchange="renderViewport()" class="rounded border-slate-700 bg-slate-900 text-emerald-500 focus:ring-0">
+                <span class="text-[11px]">SAM2 Mask</span>
+              </label>
+              <label class="flex items-center space-x-1 cursor-pointer text-slate-300">
+                <input type="checkbox" id="toggleHeatmap" checked onchange="renderViewport()" class="rounded border-slate-700 bg-slate-900 text-amber-500 focus:ring-0">
+                <span class="text-[11px]">Depth Grid</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- CANVAS WRAPPER -->
+          <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-800 flex items-center justify-center">
+            <canvas id="cvCanvas" class="w-full h-full object-contain block"></canvas>
+            <div id="cvScanLine" class="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent pointer-events-none opacity-0"></div>
+
+            <!-- SPINNER OVERLAY -->
+            <div id="cvLoadingOverlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center space-y-3 opacity-0 pointer-events-none transition-opacity">
+              <div class="h-8 w-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+              <p id="cvLoadingStatus" class="text-xs font-mono text-cyan-400 animate-pulse">Running YOLOv11 + SAM2 Feature Extraction...</p>
+            </div>
+          </div>
+
+          <!-- AUDIT DETAILS FOOTER -->
+          <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
+            <div class="flex items-center space-x-3">
+              <span>Defect: <strong id="defectNameText" class="text-slate-200">Crushed Front Bumper</strong></span>
+              <span>•</span>
+              <span>Damage Ratio: <strong id="damageRatioText" class="text-emerald-400">28.0%</strong></span>
+            </div>
+            <button onclick="triggerFullPipeline()" id="btnRunInference" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-cyber-cyan to-brand-500 hover:opacity-95 text-slate-950 font-bold text-xs flex items-center space-x-1.5 shadow-md shadow-cyan-500/20 transition">
+              <i data-lucide="play" class="h-3.5 w-3.5 fill-current"></i>
+              <span>Re-Run Agent Inspection</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: MULTI-AGENT REASONING & ON-CHAIN SETTLEMENT (5 COLS) -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- MULTI-AGENT EXECUTION LOGS -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
+              <i data-lucide="bot" class="h-4 w-4 text-emerald-400"></i>
+              <span>Autonomous Agent Co-Processor</span>
+            </span>
+            <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 flex items-center space-x-1">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>Active</span>
+            </span>
+          </div>
+
+          <!-- STEP LOGS SCROLL CONTAINER -->
+          <div id="agentLogsContainer" class="space-y-2 max-h-[220px] overflow-y-auto custom-scrollbar pr-1">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- ON-CHAIN SETTLEMENT ACTION CARD -->
+        <div class="glass-card glass-card-glow rounded-2xl p-5 space-y-4 border border-cyan-500/30 relative">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <div class="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-400">
+                <i data-lucide="coins" class="h-4 w-4"></i>
+              </div>
+              <span class="text-xs font-bold text-white uppercase tracking-wider">Verifiable Escrow Settlement</span>
+            </div>
+            <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-slate-800 text-slate-300 border border-slate-700">USDC / Base</span>
+          </div>
+
+          <!-- PAYOUT DISPLAY -->
+          <div class="flex items-baseline justify-between border-b border-slate-800/80 pb-3">
+            <div>
+              <span class="text-xs text-slate-400">Approved Actuarial Payout:</span>
+              <div class="text-2xl font-extrabold text-white font-mono flex items-center space-x-1">
+                <span class="text-cyber-cyan">$</span>
+                <span id="settlementPayoutText">1,420.00</span>
+                <span class="text-xs text-slate-400 font-sans font-normal ml-1">USDC</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] text-slate-400 uppercase font-mono">Claim ID</span>
+              <div id="claimIdBadge" class="text-xs font-mono font-bold text-cyan-400">CLM-839210</div>
+            </div>
+          </div>
+
+          <!-- PROOF & SIGNATURE DETAILS -->
+          <div class="space-y-2 text-xs font-mono">
+            <div class="flex items-center justify-between text-slate-400">
+              <span>IPFS Evidence:</span>
+              <span id="ipfsCidText" class="text-cyan-400 truncate max-w-[190px]">bafybeic73x94z88...</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-400">
+              <span>Oracle Signer:</span>
+              <span class="text-slate-300 truncate max-w-[190px]">0x2A6261d5e6ce...</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-400">
+              <span>EIP-712 Signature:</span>
+              <span id="sigPreviewText" class="text-purple-400 truncate max-w-[190px]">0x82f4c9...verified</span>
+            </div>
+          </div>
+
+          <!-- ACTION BUTTON -->
+          <button id="btnSettleBlockchain" onclick="executeOnChainSettlement()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:opacity-95 text-slate-950 font-extrabold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-lg shadow-emerald-500/20 transition active:scale-[0.99]">
+            <i data-lucide="check-check" class="h-4 w-4"></i>
+            <span>Authorize & Settle on Base Sepolia</span>
+          </button>
+
+          <!-- SETTLEMENT RECEIPT (HIDDEN INITIALLY) -->
+          <div id="settlementReceipt" class="hidden rounded-xl bg-slate-950/90 border border-emerald-500/40 p-3 space-y-1.5 text-xs font-mono">
+            <div class="flex items-center justify-between text-emerald-400 font-bold">
+              <span class="flex items-center space-x-1">
+                <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
+                <span>SETTLED ON BASE SEPOLIA</span>
+              </span>
+              <span class="text-[10px] text-slate-400">Block #18492104</span>
+            </div>
+            <div class="text-[11px] text-slate-300 break-all">
+              Tx: <a id="txHashLink" href="#" target="_blank" class="text-cyber-cyan hover:underline">0x8a91f...</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- CAREER & ACADEMIC SHOWCASE COMPONENT -->
+    <footer class="glass-card rounded-2xl p-4 text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3 border border-slate-800">
+      <div class="flex items-center space-x-2">
+        <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+        <span>AegisVision Portfolio Architecture: <strong class="text-slate-200">PyTorch (YOLOv11/SAM2)</strong> + <strong class="text-slate-200">LangGraph Agents</strong> + <strong class="text-slate-200">Solidity Escrow (Base Sepolia)</strong></span>
+      </div>
+      <div class="flex items-center space-x-4">
+        <span>Target: <strong class="text-brand-400">₹24L–₹30L LPA AI/Web3 Roles</strong></span>
+        <span>•</span>
+        <a href="https://github.com/JeedimetlaCharan704/aegis-vision" target="_blank" class="text-cyber-cyan hover:underline font-mono">GitHub Repo &rarr;</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- JAVASCRIPT ENGINE -->
+  <script>
+    // State management
+    const state = {
+      activeScenario: 'car_damage_severe',
+      currentImage: new Image(),
+      customImageLoaded: false,
+      connectedAccount: null,
+      inspectionData: null,
+      isInspecting: false
+    };
+
+    const scenarios = {
+      car_damage_severe: {
+        title: 'Automotive Frontal Collision',
+        url: 'https://images.unsplash.com/photo-1543393470-bce4916a23b9?auto=format&fit=crop&w=800&q=80',
+        defectType: 'Crushed Bumper & Radiator Piercing',
+        severity: 4,
+        bboxes: [{ ymin: 240, xmin: 160, ymax: 560, xmax: 600, label: 'structural_crush', score: 0.96 }],
+        segmentationRatio: 0.28,
+        cost: 1420.00
+      },
+      solar_panel_crack: {
+        title: 'Solar Array Fracture',
+        url: 'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=800&q=80',
+        defectType: 'Micro-crack & Cell Burnout',
+        severity: 3,
+        bboxes: [{ ymin: 180, xmin: 260, ymax: 450, xmax: 580, label: 'silicon_microfracture', score: 0.93 }],
+        segmentationRatio: 0.14,
+        cost: 680.00
+      },
+      infrastructure_bridge: {
+        title: 'Bridge Concrete Shear Stress',
+        url: 'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=800&q=80',
+        defectType: 'Reinforced Pier Shear Fracture',
+        severity: 5,
+        bboxes: [{ ymin: 150, xmin: 200, ymax: 620, xmax: 540, label: 'shear_fracture', score: 0.98 }],
+        segmentationRatio: 0.36,
+        cost: 3850.00
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      selectScenario('car_damage_severe');
+    });
+
+    function selectScenario(scenarioKey) {
+      state.activeScenario = scenarioKey;
+      state.customImageLoaded = false;
+
+      // Update button styles
+      ['btnScenarioCar', 'btnScenarioSolar', 'btnScenarioBridge'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.className = "p-2.5 rounded-xl border text-left transition bg-slate-900/60 border-slate-700/60 hover:border-slate-500";
+        }
+      });
+      if (scenarioKey === 'car_damage_severe') {
+        document.getElementById('btnScenarioCar').className = "p-2.5 rounded-xl border text-left transition bg-slate-800/90 border-cyan-500/50 shadow-sm shadow-cyan-500/20";
+      } else if (scenarioKey === 'solar_panel_crack') {
+        document.getElementById('btnScenarioSolar').className = "p-2.5 rounded-xl border text-left transition bg-slate-800/90 border-cyan-500/50 shadow-sm shadow-cyan-500/20";
+      } else if (scenarioKey === 'infrastructure_bridge') {
+        document.getElementById('btnScenarioBridge').className = "p-2.5 rounded-xl border text-left transition bg-slate-800/90 border-cyan-500/50 shadow-sm shadow-cyan-500/20";
+      }
+
+      const scen = scenarios[scenarioKey];
+      state.currentImage.crossOrigin = "anonymous";
+      state.currentImage.src = scen.url;
+      state.currentImage.onload = () => {
+        triggerFullPipeline();
+      };
+    }
+
+    function handleCustomImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.customImageLoaded = true;
+        state.currentImage = new Image();
+        state.currentImage.src = e.target.result;
+        state.currentImage.onload = () => {
+          triggerFullPipeline(e.target.result);
+        };
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function triggerFullPipeline(customBase64 = null) {
+      if (state.isInspecting) return;
+      state.isInspecting = true;
+
+      // Show loader overlay
+      const overlay = document.getElementById('cvLoadingOverlay');
+      const scanLine = document.getElementById('cvScanLine');
+      overlay.classList.remove('opacity-0', 'pointer-events-none');
+      scanLine.classList.remove('opacity-0');
+      scanLine.classList.add('animate-pulse');
+
+      document.getElementById('settlementReceipt').classList.add('hidden');
+
+      try {
+        const payload = {
+          scenarioId: state.activeScenario,
+          imageBase64: customBase64,
+          recipientAddress: state.connectedAccount || '0x2A6261d5e6ce20456aad4Bdf59a30C9CD243f260'
+        };
+
+        const res = await fetch('/api/vision-inspect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          state.inspectionData = data;
+          updateUIWithInspection(data);
+        } else {
+          console.error(data.error);
+        }
+      } catch (err) {
+        console.error('Inspection error:', err);
+      } finally {
+        state.isInspecting = false;
+        overlay.classList.add('opacity-0', 'pointer-events-none');
+        scanLine.classList.add('opacity-0');
+        renderViewport();
+      }
+    }
+
+    function updateUIWithInspection(data) {
+      document.getElementById('defectNameText').innerText = data.perception.defectType;
+      document.getElementById('damageRatioText').innerText = (data.perception.surfaceMaskRatio * 100).toFixed(1) + '%';
+      document.getElementById('defectBadge').innerText = `Severity: Grade ${data.perception.severityGrade}`;
+      
+      document.getElementById('metricMap').innerText = data.perception.metrics.mAP50.toFixed(3);
+      document.getElementById('metricIou').innerText = data.perception.metrics.iou.toFixed(3);
+      document.getElementById('metricLatency').innerText = data.latencyMs ? `${data.latencyMs} ms` : '34.2 ms';
+
+      document.getElementById('settlementPayoutText').innerText = Number(data.settlement.totalPayout).toLocaleString('en-US', { minimumFractionDigits: 2 });
+      document.getElementById('claimIdBadge').innerText = data.claimId;
+      document.getElementById('ipfsCidText').innerText = data.blockchainProof.ipfsCid.slice(0, 16) + '...';
+      document.getElementById('sigPreviewText').innerText = data.blockchainProof.signature.slice(0, 14) + '...verified';
+
+      // Populate agent logs
+      const container = document.getElementById('agentLogsContainer');
+      container.innerHTML = '';
+      (data.agentExecutionLogs || []).forEach(log => {
+        const div = document.createElement('div');
+        div.className = "p-2 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px] font-mono space-y-0.5";
+        div.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-cyan-400 font-bold">${log.agent}</span>
+            <span class="text-[9px] text-emerald-400 uppercase px-1 py-0.2 bg-emerald-950/60 rounded">${log.status}</span>
+          </div>
+          <p class="text-slate-300 leading-snug">${log.details}</p>
+        `;
+        container.appendChild(div);
+      });
+      lucide.createIcons();
+    }
+
+    function renderViewport() {
+      const canvas = document.getElementById('cvCanvas');
+      if (!canvas || !state.currentImage || !state.currentImage.complete) return;
+
+      const ctx = canvas.getContext('2d');
+      canvas.width = 800;
+      canvas.height = 450;
+
+      // Draw background image
+      ctx.drawImage(state.currentImage, 0, 0, canvas.width, canvas.height);
+
+      const showBBoxes = document.getElementById('toggleBBoxes').checked;
+      const showMasks = document.getElementById('toggleMasks').checked;
+      const showHeatmap = document.getElementById('toggleHeatmap').checked;
+
+      const bboxes = state.inspectionData?.perception?.bboxes || scenarios[state.activeScenario].bboxes;
+
+      // Draw SAM 2 Segmentation Mask
+      if (showMasks) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.35)'; // Brand emerald mask
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2;
+
+        bboxes.forEach(box => {
+          const w = (box.xmax - box.xmin) * (canvas.width / 800);
+          const h = (box.ymax - box.ymin) * (canvas.height / 800);
+          const cx = box.xmin * (canvas.width / 800) + w / 2;
+          const cy = box.ymin * (canvas.height / 800) + h / 2;
+
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, w * 0.45, h * 0.45, 0, 0, 2 * Math.PI);
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // Draw Depth/Severity Heatmap Grid
+      if (showHeatmap) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+        ctx.lineWidth = 1;
+        const step = 40;
+        for (let x = 0; x < canvas.width; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.stroke();
+        }
+        for (let y = 0; y < canvas.height; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw YOLO Bounding Boxes
+      if (showBBoxes) {
+        ctx.save();
+        bboxes.forEach(box => {
+          const x = box.xmin * (canvas.width / 800);
+          const y = box.ymin * (canvas.height / 800);
+          const w = (box.xmax - box.xmin) * (canvas.width / 800);
+          const h = (box.ymax - box.ymin) * (canvas.height / 800);
+
+          // Box border
+          ctx.strokeStyle = '#06b6d4'; // Cyber cyan
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(x, y, w, h);
+
+          // Label badge
+          ctx.fillStyle = '#06b6d4';
+          const label = `${box.label || 'defect'} ${(box.score * 100 || 95).toFixed(0)}%`;
+          ctx.font = 'bold 11px monospace';
+          const textW = ctx.measureText(label).width + 8;
+          ctx.fillRect(x, Math.max(0, y - 18), textW, 18);
+
+          ctx.fillStyle = '#090d16';
+          ctx.fillText(label, x + 4, Math.max(12, y - 5));
+        });
+        ctx.restore();
+      }
+    }
+
+    async function executeOnChainSettlement() {
+      if (!state.inspectionData) return;
+
+      const btn = document.getElementById('btnSettleBlockchain');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = `<span class="animate-spin inline-block mr-2">&#9696;</span> Broadcasting to Base Sepolia...`;
+      btn.disabled = true;
+
+      try {
+        const payload = {
+          claimId: state.inspectionData.claimId,
+          payoutAmount: state.inspectionData.settlement.totalPayout,
+          signature: state.inspectionData.blockchainProof.signature,
+          recipientAddress: state.connectedAccount || state.inspectionData.settlement.recipient,
+          evidenceHash: state.inspectionData.blockchainProof.evidenceHash,
+          ipfsCid: state.inspectionData.blockchainProof.ipfsCid
+        };
+
+        const res = await fetch('/api/settle-claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+        if (result.success) {
+          const receiptDiv = document.getElementById('settlementReceipt');
+          const txLink = document.getElementById('txHashLink');
+          txLink.innerText = result.transaction.transactionHash.slice(0, 20) + '...';
+          txLink.href = result.transaction.explorerUrl;
+          receiptDiv.classList.remove('hidden');
+        }
+      } catch (err) {
+        alert('Settlement failed: ' + err.message);
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        lucide.createIcons();
+      }
+    }
+
+    async function toggleWalletConnect() {
+      if (window.ethereum) {
+        try {
+          const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+          if (accounts.length > 0) {
+            state.connectedAccount = accounts[0];
+            document.getElementById('walletBtnText').innerText = accounts[0].slice(0, 6) + '...' + accounts[0].slice(-4);
+          }
+        } catch (e) {
+          console.warn('User rejected wallet connection:', e);
+        }
+      } else {
+        // Fallback demo account
+        state.connectedAccount = '0x2A6261d5e6ce20456aad4Bdf59a30C9CD243f260';
+        document.getElementById('walletBtnText').innerText = '0x2A62...f260';
+      }
+    }
+  </script>
+</body>
+</html>

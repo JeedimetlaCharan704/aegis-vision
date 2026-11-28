@@ -1,0 +1,44 @@
+[
+  {
+    "inputs": [
+      { "internalType": "address", "name": "_initialOracleSigner", "type": "address" }
+    ],
+    "stateMutability": "payable",
+    "type": "constructor"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      { "indexed": false, "internalType": "string", "name": "claimId", "type": "string" },
+      { "indexed": true, "internalType": "address", "name": "recipient", "type": "address" },
+      { "indexed": false, "internalType": "uint256", "name": "payoutAmount", "type": "uint256" },
+      { "indexed": false, "internalType": "uint8", "name": "severityGrade", "type": "uint8" },
+      { "indexed": false, "internalType": "string", "name": "ipfsCid", "type": "string" },
+      { "indexed": false, "internalType": "bytes32", "name": "evidenceHash", "type": "bytes32" }
+    ],
+    "name": "ClaimSettled",
+    "type": "event"
+  },
+  {
+    "inputs": [
+      { "internalType": "string", "name": "claimId", "type": "string" },
+      { "internalType": "string", "name": "defectType", "type": "string" },
+      { "internalType": "uint8", "name": "severityGrade", "type": "uint8" },
+      { "internalType": "uint256", "name": "payoutAmount", "type": "uint256" },
+      { "internalType": "string", "name": "ipfsCid", "type": "string" },
+      { "internalType": "address payable", "name": "recipient", "type": "address" },
+      { "internalType": "bytes", "name": "signature", "type": "bytes" }
+    ],
+    "name": "settleClaim",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "authorizedOracleSigner",
+    "outputs": [{ "internalType": "address", "name": "", "type": "address" }],
+    "stateMutability": "view",
+    "type": "function"
+  }
+]
